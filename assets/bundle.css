@@ -1,0 +1,5 @@
+.product-bundle-section { border: 1px solid #eee; padding: 1rem; border-radius: 8px; }
+.bundle-option { margin-bottom: 0.75rem; display:flex; align-items:center; justify-content:space-between; }
+.bundle-controls { display:flex; align-items:center; }
+.bundle-summary { margin-top: 1rem; }
+.btn { padding: 0.6rem 1rem; border:none; background:#111; color:#fff; border-radius:6px; cursor:pointer; }

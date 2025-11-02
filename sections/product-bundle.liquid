@@ -1,0 +1,66 @@
+{% comment %} Product Bundle section
+ - Admin selects up to 4 products via product pickers in section settings
+ - Optional: set `bundle_product` (a pre-made product) to add single-line bundle with properties
+{% endcomment %}
+
+<section id="product-bundle-{{ section.id }}" class="product-bundle-section">
+  <div class="bundle-wrapper">
+    <h2>{{ section.settings.heading | default: 'Build your bundle' }}</h2>
+
+    {% render 'bundle-form', section: section %}
+
+    <div class="bundle-summary">
+      <p>Subtotal: <span id="bundle-subtotal-{{ section.id }}">0.00</span></p>
+      <p id="bundle-discount-{{ section.id }}" style="display:none;">Discount: <span></span></p>
+      <button id="bundle-add-to-cart-{{ section.id }}" class="btn">Add bundle to cart</button>
+    </div>
+  </div>
+
+  <script type="application/json" id="bundle-data-{{ section.id }}">
+  {
+    "section_id": "{{ section.id }}",
+    "bundle_product_id": "{{ section.settings.bundle_product | default: '' }}",
+    "products": [
+      {% for i in (1..4) %}
+        {% assign handle = section.settings['product_' | append: i ] %}
+        {% if handle %}
+          {% assign product_obj = all_products[handle] %}
+          {
+            "handle": "{{ product_obj.handle }}",
+            "title": "{{ product_obj.title | escape }}",
+            "id": "{{ product_obj.id }}",
+            "variants": [
+              {% for v in product_obj.variants %}
+                {
+                  "id": "{{ v.id }}",
+                  "title": "{{ v.title | escape }}",
+                  "price": {{ v.price | divided_by: 100.0 }}
+                }{% unless forloop.last %},{% endunless %}
+              {% endfor %}
+            ]
+          }{% unless forloop.last and forloop.parentloop.last %},{% endunless %}
+        {% endif %}
+      {% endfor %}
+    ]
+  }
+  </script>
+
+  {{ 'bundle.js' | asset_url | script_tag }}
+  {{ 'bundle.css' | asset_url | stylesheet_tag }}
+</section>
+
+{% schema %}
+{
+  "name": "Product bundle",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Build your bundle" },
+    { "type": "product", "id": "product_1", "label": "Bundle Product 1" },
+    { "type": "product", "id": "product_2", "label": "Bundle Product 2" },
+    { "type": "product", "id": "product_3", "label": "Bundle Product 3" },
+    { "type": "product", "id": "product_4", "label": "Bundle Product 4" },
+    { "type": "product", "id": "bundle_product", "label": "Optional: single bundle product (add this instead of multiple lines)" }
+  ],
+  "blocks": [],
+  "presets": [{ "name": "Product bundle" }]
+}
+{% endschema %}

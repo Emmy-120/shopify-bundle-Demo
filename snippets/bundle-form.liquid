@@ -1,0 +1,19 @@
+<div class="bundle-form" data-section-id="{{ section.id }}">
+  {% for i in (1..4) %}
+    {% assign handle = section.settings['product_' | append: i ] %}
+    {% if handle %}
+      {% assign p = all_products[handle] %}
+      <div class="bundle-option">
+        <label for="bundle-select-{{ section.id }}-{{ i }}">{{ p.title }}</label>
+        <div class="bundle-controls">
+          <select id="bundle-select-{{ section.id }}-{{ i }}" class="bundle-select" data-option-index="{{ i }}">
+            {% for v in p.variants %}
+              <option value="{{ v.id }}" data-price="{{ v.price | divided_by: 100.0 }}">{{ v.title }} — {{ v.price | money }}</option>
+            {% endfor %}
+          </select>
+          <input type="number" id="bundle-qty-{{ section.id }}-{{ i }}" class="bundle-qty" min="0" value="1" style="width:4rem; margin-left:0.5rem;">
+        </div>
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>
